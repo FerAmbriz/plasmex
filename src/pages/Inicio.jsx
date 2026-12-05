@@ -1,111 +1,208 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import DnaHelixAnimation from '../components/DnaHelixAnimation';
+import { Link, useNavigate } from 'react-router-dom';
+import DnaScene from '../components/DnaScene';
+import ScrollDna from '../components/ScrollDna';
+import ServiceDiagram from '../components/ServiceDiagram';
+import SpecMatrix from '../components/SpecMatrix';
+import UseCases from '../components/UseCases';
+import TechNotes from '../components/TechNotes';
+import FaqSection from '../components/FaqSection';
+import { SERVICES } from '../data/services';
+
+function Arrow() {
+  return (
+    <svg
+      className="arrow"
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <line x1="5" y1="12" x2="19" y2="12" />
+      <polyline points="13 6 19 12 13 18" />
+    </svg>
+  );
+}
 
 export default function Inicio() {
   const navigate = useNavigate();
 
-  // Customizer Dashboard Tabs: 'parts' (Molecular Selection), 'sequence' (DNA Sequencer), 'gel' (Electrophoresis)
   const [activeTab, setActiveTab] = useState('parts');
+  const [openService, setOpenService] = useState(0);
 
-  // Interactive Plasmid Customizer States
   const [promoter, setPromoter] = useState('CMV');
   const [goi, setGoi] = useState('GFP');
   const [resistance, setResistance] = useState('AmpR');
 
-  // DNA Sequence Editor States
   const [customGoiName, setCustomGoiName] = useState('MiGen_GOI');
-  const [customGoiSeq, setCustomGoiSeq] = useState('ATGGTGAGCAAGGGCGAGGAGCTGTTCACCGGGGTGGTGCCCATCCTGGTCGAGCTGGACGGCGACGTAAACGGCCACAAGTTCAGCGTGTCCGGCGAGGGCGAGGGCGATGCCACCTACGGCAAGCTGACCCTGAAGTTCATCTGCACCACCGGCAAGCTG');
-  const [customGoiColor, setCustomGoiColor] = useState('#db2777'); // Magenta Accent
+  const [customGoiSeq, setCustomGoiSeq] = useState(
+    'ATGGTGAGCAAGGGCGAGGAGCTGTTCACCGGGGTGGTGCCCATCCTGGTCGAGCTGGACGGCGACGTAAACGGCCACAAGTTCAGCGTGTCCGGCGAGGGCGAGGGCGATGCCACCTACGGCAAGCTGACCCTGAAGTTCATCTGCACCACCGGCAAGCTG'
+  );
+  const [customGoiColor, setCustomGoiColor] = useState('#0e2a47');
   const [isCustomGoiActive, setIsCustomGoiActive] = useState(false);
   const [seqError, setSeqError] = useState('');
-
-  // Enzyme Digestion States
   const [selectedEnzyme, setSelectedEnzyme] = useState('None');
+  const [copied, setCopied] = useState(false);
 
-  // Metadata details
   const promotersInfo = {
-    CMV: { name: 'CMV (Citomegalovirus)', type: 'Eucariota fuerte', color: '#1e3a8a', size: 600, desc: 'Expresión transitoria masiva en mamíferos.' },
-    EF1a: { name: 'EF1a (Factor de Elongación 1α)', type: 'Constitutivo fuerte', color: '#2563eb', size: 1200, desc: 'Expresión constante sin silenciamiento en células madre.' },
-    T7: { name: 'T7 (Bacteriófago T7)', type: 'Procariota inducible', color: '#0284c7', size: 150, desc: 'Expresión inducible controlada en bacterias (E. coli).' }
+    CMV: {
+      name: 'CMV (Citomegalovirus)',
+      type: 'Eucariota fuerte',
+      color: '#0e2a47',
+      size: 600,
+      desc: 'Expresión transitoria masiva en mamíferos.',
+    },
+    EF1a: {
+      name: 'EF1a (Factor de Elongación 1α)',
+      type: 'Constitutivo fuerte',
+      color: '#1c4063',
+      size: 1200,
+      desc: 'Expresión constante sin silenciamiento en células madre.',
+    },
+    T7: {
+      name: 'T7 (Bacteriófago T7)',
+      type: 'Procariota inducible',
+      color: '#3b4a5c',
+      size: 150,
+      desc: 'Expresión inducible controlada en bacterias (E. coli).',
+    },
   };
 
   const goisInfo = {
-    GFP: { name: 'GFP (Fluorescente)', type: 'Reportero', color: '#16a34a', size: 720, desc: 'Proteína reportera verde brillante.' },
-    Luciferasa: { name: 'Luciferasa (Biolum)', type: 'Reportero', color: '#ea580c', size: 1650, desc: 'Enzima luminiscente de alta sensibilidad.' },
-    FLAG: { name: 'FLAG-Tag (Etiqueta)', type: 'Detección', color: '#ec4899', size: 24, desc: 'Corta etiqueta de purificación.' },
-    Insulina: { name: 'Proinsulina', type: 'Terapéutico', color: '#7c3aed', size: 330, desc: 'Secuencia humana optimizada para E. coli.' }
+    GFP: {
+      name: 'GFP (Fluorescente)',
+      type: 'Reportero',
+      color: '#1c4063',
+      size: 720,
+      gc: 61,
+      desc: 'Proteína reportera verde brillante.',
+    },
+    Luciferasa: {
+      name: 'Luciferasa (Biolum)',
+      type: 'Reportero',
+      color: '#0e7490',
+      size: 1650,
+      gc: 47,
+      desc: 'Enzima luminiscente de alta sensibilidad.',
+    },
+    FLAG: {
+      name: 'FLAG-Tag (Etiqueta)',
+      type: 'Detección',
+      color: '#4a5a6b',
+      size: 24,
+      gc: 55,
+      desc: 'Corta etiqueta de purificación.',
+    },
+    Insulina: {
+      name: 'Proinsulina',
+      type: 'Terapéutico',
+      color: '#3b4a5c',
+      size: 330,
+      gc: 58,
+      desc: 'Secuencia humana optimizada para E. coli.',
+    },
   };
 
   const resistancesInfo = {
-    AmpR: { name: 'Ampicilina (AmpR)', type: 'Selección bacteriana', color: '#4f46e5', size: 860, desc: 'Selección estándar rápida en bacterias.' },
-    KanR: { name: 'Kanamicina (KanR)', type: 'Procariota alternativa', color: '#090d16', size: 800, desc: 'Gen de neomicina transferasa. Evita alergias en planta.' },
-    PuroR: { name: 'Puromicina (PuroR)', type: 'Selección eucariota', color: '#e11d48', size: 600, desc: 'Selección rápida de líneas estables en mamíferos.' }
+    AmpR: {
+      name: 'Ampicilina (AmpR)',
+      type: 'Selección bacteriana',
+      color: '#0e2a47',
+      size: 860,
+      desc: 'Selección estándar rápida en bacterias.',
+    },
+    KanR: {
+      name: 'Kanamicina (KanR)',
+      type: 'Procariota alternativa',
+      color: '#3b4a5c',
+      size: 800,
+      desc: 'Gen de neomicina transferasa. Evita alergias en planta.',
+    },
+    PuroR: {
+      name: 'Puromicina (PuroR)',
+      type: 'Selección eucariota',
+      color: '#b34040',
+      size: 600,
+      desc: 'Selección rápida de líneas estables en mamíferos.',
+    },
   };
 
-  // Size Calculations
   const promoterSize = promotersInfo[promoter].size;
   const resistanceSize = resistancesInfo[resistance].size;
   const backboneSize = 3000;
-  const goiSize = isCustomGoiActive ? Math.max(10, customGoiSeq.replace(/[^A-Za-z]/g, '').length) : goisInfo[goi].size;
+  const cleanCustomSeq = customGoiSeq.replace(/[^A-Za-z]/g, '').toUpperCase();
+  const goiSize = isCustomGoiActive
+    ? Math.max(10, cleanCustomSeq.length)
+    : goisInfo[goi].size;
   const totalSize = backboneSize + promoterSize + goiSize + resistanceSize;
 
-  // Restriction Enzyme digestion profiles
+  const gcContent = isCustomGoiActive
+    ? cleanCustomSeq.length
+      ? Math.round(((cleanCustomSeq.match(/[GC]/g) || []).length / cleanCustomSeq.length) * 100)
+      : 0
+    : goisInfo[goi].gc;
+
   const enzymesList = {
     None: { name: 'Sin digestión', description: 'Plásmido circular intacto.' },
-    EcoRI: { name: 'EcoRI', description: 'Corta una sola vez en el MCS (sitio de clonación múltiple).' },
-    HindIII: { name: 'HindIII', description: 'Corta en dos sitios flanqueando el casete de expresión.' },
-    BamHI: { name: 'BamHI', description: 'Corta en tres sitios distribuidos a lo largo del backbone y el gen.' }
+    EcoRI: {
+      name: 'EcoRI',
+      description: 'Corta una sola vez en el MCS (sitio de clonación múltiple).',
+    },
+    HindIII: {
+      name: 'HindIII',
+      description: 'Corta en dos sitios flanqueando el casete de expresión.',
+    },
+    BamHI: {
+      name: 'BamHI',
+      description: 'Corta en tres sitios distribuidos a lo largo del backbone y el gen.',
+    },
   };
 
-  // Calculate DNA fragment sizes after digestion
   const getDigestFragments = () => {
     if (selectedEnzyme === 'None') return [];
-    if (selectedEnzyme === 'EcoRI') {
-      return [totalSize];
-    }
+    if (selectedEnzyme === 'EcoRI') return [totalSize];
     if (selectedEnzyme === 'HindIII') {
       const insert = promoterSize + goiSize + resistanceSize;
-      const vector = backboneSize;
-      return [vector, insert].sort((a,b) => b-a);
+      return [backboneSize, insert].sort((a, b) => b - a);
     }
     if (selectedEnzyme === 'BamHI') {
       const frag1 = 1500;
-      const frag2 = Math.round(promoterSize + (goiSize / 2));
+      const frag2 = Math.round(promoterSize + goiSize / 2);
       const frag3 = totalSize - frag1 - frag2;
-      return [frag1, frag2, frag3].sort((a,b) => b-a);
+      return [frag1, frag2, frag3].sort((a, b) => b - a);
     }
     return [];
   };
 
-  // Mapping logarithmic migration in 1% agarose gel
   const getMigrationY = (bp) => {
     const minBP = 300;
     const maxBP = 10000;
     const minY = 50;
     const maxY = 210;
-    
     const boundedBP = Math.max(minBP, Math.min(maxBP, bp));
     const logMin = Math.log10(minBP);
     const logMax = Math.log10(maxBP);
     const logVal = Math.log10(boundedBP);
-    
-    // Logarithmic relation: heavier molecules migrate less
     const pct = (logMax - logVal) / (logMax - logMin);
     return minY + pct * (maxY - minY);
   };
 
-  // DNA sequence change handler with nucleotide validations
-  const handleSeqChange = (e) => {
-    const rawVal = e.target.value;
+  const handleSeqChange = (event) => {
+    const rawVal = event.target.value;
     setCustomGoiSeq(rawVal);
-
-    // Filter characters to check for non-DNA letters
     const cleanSeq = rawVal.replace(/[^A-Za-z]/g, '');
     const illegalChars = cleanSeq.match(/[^atcgnATCGN]/g);
-
     if (illegalChars) {
-      setSeqError(`Advertencia: La secuencia contiene caracteres no válidos (${[...new Set(illegalChars)].join(', ')}). Sólo se procesan nucleótidos A, T, C, G, N.`);
+      setSeqError(
+        `Advertencia: la secuencia contiene caracteres no válidos (${[
+          ...new Set(illegalChars),
+        ].join(', ')}). Solo se procesan nucleótidos A, T, C, G, N.`
+      );
     } else if (cleanSeq.length === 0) {
       setSeqError('La secuencia de nucleótidos está vacía.');
     } else {
@@ -113,599 +210,910 @@ export default function Inicio() {
     }
   };
 
-  const handleSaveCustomGoi = (e) => {
-    e.preventDefault();
-    if (seqError || customGoiSeq.replace(/[^A-Za-z]/g, '').length === 0) {
-      alert("Corrige los errores de secuencia antes de guardarla.");
+  const handleSaveCustomGoi = (event) => {
+    event.preventDefault();
+    if (seqError || cleanCustomSeq.length === 0) {
+      window.alert('Corrige los errores de secuencia antes de guardarla.');
       return;
     }
     setIsCustomGoiActive(true);
-    setActiveTab('parts'); // Return to plasmid view to see the results
+    setActiveTab('parts');
   };
 
   const getFunctionalSummary = () => {
     const p = promotersInfo[promoter];
     const gName = isCustomGoiActive ? customGoiName : goisInfo[goi].name;
     const r = resistancesInfo[resistance];
-    return `Este plásmido pPlasmex-${promoter}-${gName}-${resistance} de ${totalSize.toLocaleString()} bp está configurado para la expresión de ${gName} impulsada por el promotor ${p.name}. Su selección se realiza bajo presión selectiva de ${r.name}. Esta combinación es ideal para: ${
-      promoter === 'T7' 
-        ? 'bioproducción rápida y expresión controlada en sistemas bacterianos.' 
+    return `Este plásmido pPlasmex-${promoter}-${gName}-${resistance} de ${totalSize.toLocaleString()} pb está configurado para la expresión de ${gName} impulsada por el promotor ${p.name}. Su selección se realiza bajo presión selectiva de ${r.name}. Esta combinación es ideal para: ${
+      promoter === 'T7'
+        ? 'bioproducción rápida y expresión controlada en sistemas bacterianos.'
         : 'estudios avanzados de transfección y modelaje celular en eucariotas.'
     }`;
   };
 
   const exportarConfiguracion = () => {
     const config = {
-      promoter: promoter,
+      promoter,
       promoterDesc: promotersInfo[promoter].name,
-      goi: isCustomGoiActive ? 'Custom (' + customGoiName + ')' : goisInfo[goi].name,
-      goiDesc: isCustomGoiActive ? `${customGoiSeq.length} bp sequence` : goisInfo[goi].desc,
-      resistance: resistance,
+      goi: isCustomGoiActive ? `Custom (${customGoiName})` : goisInfo[goi].name,
+      goiDesc: isCustomGoiActive
+        ? `${cleanCustomSeq.length} bp sequence`
+        : goisInfo[goi].desc,
+      resistance,
       resistanceDesc: resistancesInfo[resistance].name,
-      totalSize: totalSize,
-      functionalDesc: getFunctionalSummary()
+      totalSize,
+      functionalDesc: getFunctionalSummary(),
     };
-    
+
     sessionStorage.setItem('plasmidConfig', JSON.stringify(config));
     navigate('/contacto');
   };
 
-  // Gel Electrophoresis DNA Ladder markings (bp sizes)
+  const copySummary = async () => {
+    try {
+      await navigator.clipboard.writeText(getFunctionalSummary());
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch (error) {
+      setCopied(false);
+    }
+  };
+
+  const scrollToId = (id) => {
+    const element = document.getElementById(id);
+    if (!element) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    element.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+  };
+
+  const handleServiceAction = (service) => {
+    if (service.action === 'workbench') {
+      scrollToId('workbench');
+      return;
+    }
+    navigate('/contacto');
+  };
+
   const ladderSizes = [10000, 8000, 6000, 5000, 4000, 3000, 2000, 1000, 500, 300];
 
+  const promoterColor = promotersInfo[promoter].color;
+  const goiColor = isCustomGoiActive ? customGoiColor : goisInfo[goi].color;
+  const resistanceColor = resistancesInfo[resistance].color;
+  const plasmidName = isCustomGoiActive ? customGoiName : goi;
+
   return (
-    <div className="animate-fade-in relative">
-      
-      {/* 2-COLUMN HERO SECTION (CORPORATE & MINIMALIST) */}
-      <header className="hero" style={{ minHeight: '75vh', paddingBottom: '3rem' }}>
-        <div className="hero-grid">
-          
-          {/* Left Column: Copywriting and Two Large Buttons */}
-          <div>
-            <span style={{ fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '0.15em', color: 'var(--primary-light)', fontWeight: '700' }}>Suministro Genético Local</span>
-            <h1 className="hero-title" style={{ marginTop: '0.5rem', marginBottom: '1.5rem', lineHeight: '1.2' }}>
-              Plásmidos de <span>Pureza Certificada</span> para Investigación
+    <div className="page page--home">
+      {/* ============================== HERO ============================== */}
+      <section className="hero-home">
+        <div className="hero-backdrop" aria-hidden="true">
+          <div className="hero-grid-lines" />
+        </div>
+
+        <div className="hero-home-inner">
+          <div className="hero-copy">
+            <div className="eyebrow" data-reveal>
+              <span className="status-dot" />
+              Síntesis génica · Clonación · Purificación
+              <span className="eyebrow-sep">/</span>
+              CDMX · MX
+            </div>
+
+            <h1 className="display hero-title" data-reveal>
+              Tu próxima hipótesis empieza con un <em>plásmido perfecto.</em>
             </h1>
-            <p className="hero-subtitle">
-              Aceleramos la biología molecular en México eliminando las trabas aduanales de importación. Sintetizamos, clonamos y purificamos vectores listos para transfectar con secuenciación NGS de trazabilidad completa.
+
+            <p className="hero-lede" data-reveal>
+              Diseñamos, ensamblamos y purificamos ADN de precisión para laboratorios
+              que no pueden esperar a la aduana. Secuenciación NGS, pureza certificada
+              y entrega local.
             </p>
 
-            <div className="hero-buttons">
-              {/* Button 1: Customizer scroll */}
-              <button 
-                className="cta-btn" 
-                style={{ padding: '1.2rem 2rem', justifyContent: 'space-between', borderRadius: 'var(--radius-lg)' }}
-                onClick={() => {
-                  const el = document.getElementById('constructor-section');
-                  if (el) el.scrollIntoView({ behavior: 'smooth' });
-                }}
+            <div className="hero-actions" data-reveal>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => scrollToId('workbench')}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <path d="M8 12h8M12 8v8"></path>
-                  </svg>
-                  <div style={{ textAlign: 'left' }}>
-                    <div style={{ fontWeight: '700', fontSize: '1rem' }}>Diseñar Plásmido</div>
-                    <div style={{ fontSize: '0.75rem', opacity: '0.85', fontWeight: '400' }}>Configura promotores y genes en vivo</div>
-                  </div>
-                </div>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-                  <polyline points="9 18 15 12 9 6"></polyline>
-                </svg>
+                Diseñar mi plásmido
+                <Arrow />
               </button>
-
-              {/* Button 2: Direct Contact upload */}
-              <button 
-                className="cta-btn secondary" 
-                style={{ padding: '1.2rem 2rem', justifyContent: 'space-between', borderRadius: 'var(--radius-lg)' }}
-                onClick={() => navigate('/contacto?source=ready')}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"></path>
-                  </svg>
-                  <div style={{ textAlign: 'left' }}>
-                    <div style={{ fontWeight: '700', fontSize: '1rem' }}>Ya tengo mi plásmido</div>
-                    <div style={{ fontSize: '0.75rem', opacity: '0.85', fontWeight: '400' }}>Carga tu archivo FASTA y ordena</div>
-                  </div>
-                </div>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-                  <polyline points="9 18 15 12 9 6"></polyline>
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          {/* Right Column: Interactive D3 DNA Helix Animation */}
-          <div style={{ display: 'flex', justifyContent: 'center' }}>
-            <DnaHelixAnimation />
-          </div>
-
-        </div>
-      </header>
-
-      {/* TRUST / PARTNERS BANNER */}
-      <section className="trust-banner animate-fade-in delay-3">
-        <h3 className="trust-title">Colaborando y Respaldados por Investigación de Vanguardia</h3>
-        <div className="trust-logos">
-          <div className="trust-logo-item">
-            <img src="/unam.svg" alt="UNAM" />
-            <span>UNAM</span>
-          </div>
-          <div className="trust-logo-item">
-            <img src="/LN_FESI.jpg" alt="FESI LN" />
-            <span>L.N. FES Iztacala</span>
-          </div>
-        </div>
-      </section>
-
-      {/* 3-STEP GUIDE */}
-      <section className="section" style={{ paddingTop: '1rem', paddingBottom: '3rem' }}>
-        <div className="section-header">
-          <h2 className="section-title">
-            ¿Cómo generar tu <span>Lote de Plásmidos</span>?
-          </h2>
-          <p className="section-desc">
-            Diseñamos un flujo ágil e interactivo enfocado en solventar requerimientos específicos de investigadores mexicanos con viabilidad asegurada.
-          </p>
-        </div>
-
-        <div className="quick-guide-grid animate-slide-up">
-          <div className="guide-step-card">
-            <div className="guide-step-badge">1</div>
-            <h4>Configuración Molecular</h4>
-            <p>
-              Elige los componentes moleculares en nuestro constructor interactivo inferior y verifica la viabilidad biológica con ayuda de nuestro visor en tiempo real.
-            </p>
-          </div>
-          <div className="guide-step-card">
-            <div className="guide-step-badge">2</div>
-            <h4>Verificación por Expertos</h4>
-            <p>
-              Exporta tu diseño molecular al formulario. Uno de nuestros PhDs en genética verificará la secuencia en menos de 24 horas para garantizar una transfección viable.
-            </p>
-          </div>
-          <div className="guide-step-card">
-            <div className="guide-step-badge">3</div>
-            <h4>Suministro y Certificación</h4>
-            <p>
-              Sintetizamos localmente y purificamos bajo estrictos controles. Recibes un lote listo para transfectar con documentación COA y secuenciación NGS incluida.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* PERSUASIVE SCIENCE CALLOUT */}
-      <section className="section" style={{ paddingTop: '0', paddingBottom: '2rem' }}>
-        <div className="spotlight-card science-spotlight-card">
-          <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.12em', color: 'var(--primary-teal)', fontWeight: '800' }}>🧬 Control de Inmunogenicidad</span>
-          <h3 style={{ fontSize: '1.35rem', marginTop: '0.5rem', marginBottom: '1rem', lineHeight: '1.4' }}>
-            Una transfección con plásmidos superenrollados libres de endotoxinas incrementa la viabilidad celular hasta en un 400%
-          </h3>
-          <p style={{ maxWidth: '700px', margin: '0 auto' }}>
-            Los plásmidos de baja pureza activan los sensores inmunitarios intracelulares (como cGAS-STING), causando apoptosis prematura en cultivos de mamíferos. Con la calidad de transfección purificada de Plasmex, garantizas resultados reproducibles y libres de interferencias moleculares.
-          </p>
-        </div>
-      </section>
-
-      {/* PLASMID CONSTRUCTOR SECTION (SOBER INTEGRATED WORKSPACE) */}
-      <section className="section" id="constructor-section">
-        <div className="section-header">
-          <h2 className="section-title">
-            Espacio de Trabajo: <span>Constructor de Plásmidos</span>
-          </h2>
-          <p className="section-desc">
-            Utiliza el menú de partes moleculares para diseñar, introduce secuencias customizadas en formato crudo, o ejecuta una digestión enzimática virtual en gel de agarosa.
-          </p>
-        </div>
-
-        <div className="constructor-container animate-slide-up">
-          {/* Controls Panel with Tabs */}
-          <div className="constructor-controls">
-            
-            {/* Header Tabs */}
-            <div className="constructor-tabs">
-              <button 
-                type="button" 
-                className={`nav-btn ${activeTab === 'parts' ? 'active' : ''}`}
-                onClick={() => setActiveTab('parts')}
-              >
-                Partes Moleculares
-              </button>
-              <button 
-                type="button" 
-                className={`nav-btn ${activeTab === 'sequence' ? 'active' : ''}`}
-                onClick={() => setActiveTab('sequence')}
-              >
-                Editor de Secuencia (ADN)
-              </button>
-              <button 
-                type="button" 
-                className={`nav-btn ${activeTab === 'gel' ? 'active' : ''}`}
-                onClick={() => setActiveTab('gel')}
-              >
-                Digestión y Gel
-              </button>
+              <Link to="/servicios" className="btn btn-ghost">
+                Ver servicios
+              </Link>
+              <Link to="/contacto?source=ready" className="link-quiet">
+                Ya tengo mi secuencia
+                <Arrow />
+              </Link>
             </div>
 
-            {/* TAB 1: STANDARD PARTS SELECTION */}
-            {activeTab === 'parts' && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-                {/* Promoter Control */}
-                <div>
-                  <h3 className="constructor-group-title">1. Selección del Promotor</h3>
-                  <div className="constructor-options" style={{ marginTop: '0.5rem' }}>
-                    {Object.keys(promotersInfo).map((key) => (
-                      <button
-                        key={key}
-                        className={`option-button ${promoter === key ? 'active' : ''}`}
-                        onClick={() => setPromoter(key)}
-                      >
-                        <span className="title">{key}</span>
-                        <span className="subtitle">{promotersInfo[key].type}</span>
-                      </button>
-                    ))}
-                  </div>
-                  <p style={{ fontSize: '0.8rem', marginTop: '0.5rem', color: 'var(--text-muted)' }}>
-                    {promotersInfo[promoter].desc}
-                  </p>
-                </div>
+            <dl className="hero-stats" data-reveal>
+              <div>
+                <dt>Respuesta técnica</dt>
+                <dd>
+                  &lt;24<span>h</span>
+                </dd>
+              </div>
+              <div>
+                <dt>Superenrollado</dt>
+                <dd>
+                  &gt;95<span>%</span>
+                </dd>
+              </div>
+              <div>
+                <dt>Endotoxinas</dt>
+                <dd>
+                  &lt;0.05<span>EU/µg</span>
+                </dd>
+              </div>
+            </dl>
+          </div>
 
-                {/* Gene of Interest (GOI) Control */}
-                <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <h3 className="constructor-group-title">2. Gen de Interés (GOI)</h3>
-                    {isCustomGoiActive && (
-                      <button 
-                        type="button" 
-                        className="config-clear-btn" 
-                        onClick={() => setIsCustomGoiActive(false)}
-                        style={{ fontSize: '0.75rem' }}
-                      >
-                        Restaurar Estándares
-                      </button>
-                    )}
-                  </div>
-                  
-                  {isCustomGoiActive ? (
-                    <div style={{ border: '1px solid #bfdbfe', background: '#eff6ff', padding: '1rem', borderRadius: 'var(--radius-sm)', marginTop: '0.5rem' }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.25rem' }}>
-                        <span style={{ fontWeight: '700', fontSize: '0.9rem', color: 'var(--primary-teal)' }}>
-                          🧬 {customGoiName} (Personalizado)
-                        </span>
-                        <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: '600' }}>
-                          {goiSize.toLocaleString()} bp
-                        </span>
+          <div className="hero-visual" data-reveal>
+            <div className="hero-visual-frame">
+              <div className="hero-visual-meta hero-visual-meta--tl">
+                <span className="mono">Fig. 01</span>
+                <span className="mono">Doble hélice</span>
+              </div>
+              <div className="hero-visual-meta hero-visual-meta--tr">
+                <span className="status-dot" />
+                <span className="mono">WebGL / live</span>
+              </div>
+
+              <DnaScene className="hero-dna" label="Modelo 3D de una doble hélice de ADN" />
+
+              <div className="hero-visual-meta hero-visual-meta--bl">
+                <span className="mono">pPLASMEX · 4,320 bp</span>
+              </div>
+              <div className="hero-visual-meta hero-visual-meta--br">
+                <span className="mono">Scroll ↓</span>
+              </div>
+
+              <div className="hero-sequence" aria-hidden="true">
+                <span>A</span><span>C</span><span>G</span><span>T</span>
+                <span>A</span><span>T</span><span>G</span><span>C</span>
+                <span>G</span><span>T</span><span>A</span><span>C</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="hero-foot">
+          <button type="button" className="scroll-cue" onClick={() => scrollToId('manifiesto')}>
+            <span className="scroll-cue-line" aria-hidden="true" />
+            Descubre cómo se despliega
+          </button>
+          <span className="mono hero-foot-note">Síntesis local · Trazabilidad global</span>
+        </div>
+      </section>
+
+      {/* ============================== MARQUEE ============================== */}
+      <div className="marquee" aria-hidden="true">
+        <div className="marquee-track">
+          {Array.from({ length: 2 }).map((_, loop) => (
+            <span key={loop}>
+              Diseño in silico <i>·</i> Ensamble Gibson <i>·</i> Golden Gate <i>·</i>{' '}
+              Secuenciación NGS <i>·</i> Purificación <i>·</i> Escalamiento <i>·</i>
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* ============================== MANIFESTO ============================== */}
+      <section className="section manifesto" id="manifiesto">
+        <div className="manifesto-grid">
+          <div className="manifesto-index mono" data-reveal>
+            <span>01</span>
+            <span>Manifiesto</span>
+          </div>
+          <div className="manifesto-body" data-reveal>
+            <h2 className="display">
+              No importamos tu ciencia.
+              <br />
+              <em>La fabricamos aquí.</em>
+            </h2>
+            <p className="manifesto-lede">
+              Cada semana que un plásmido espera en la aduana es una semana que tu
+              experimento no avanza. En Plasmex diseñamos, ensamblamos y purificamos
+              localmente, con la trazabilidad de un proveedor global y la velocidad de
+              un laboratorio que está a un mensaje de distancia.
+            </p>
+            <div className="manifesto-notes">
+              <div>
+                <span className="mono">01 / Diseño</span>
+                <strong>In silico, antes de gastar un peso en síntesis.</strong>
+              </div>
+              <div>
+                <span className="mono">02 / Verificación</span>
+                <strong>Secuenciación NGS en cada lote, no en un muestreo.</strong>
+              </div>
+              <div>
+                <span className="mono">03 / Acompañamiento</span>
+                <strong>Un PhD revisa tu construcción contigo.</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="trust-strip" data-reveal>
+          <span className="trust-label mono">Colaboramos con</span>
+          <div className="trust-logos">
+            <div className="trust-logo trust-logo--unam">
+              <img
+                src={`${process.env.PUBLIC_URL}/unam.svg`}
+                alt="Universidad Nacional Autónoma de México"
+              />
+              <span>UNAM</span>
+            </div>
+            <div className="trust-logo trust-logo--fesi">
+              <img
+                src={`${process.env.PUBLIC_URL}/LN_FESI.jpg`}
+                alt="Laboratorio Nacional FES Iztacala, UNAM"
+              />
+              <span>L.N. FES Iztacala</span>
+            </div>
+          </div>
+          <span className="trust-note mono">Investigación compartida, resultados reproducibles.</span>
+        </div>
+      </section>
+
+      {/* ============================== SCROLL DNA ============================== */}
+      <ScrollDna />
+
+      {/* ============================== CAPABILITIES ============================== */}
+      <section className="section capabilities" id="capacidades">
+        <div className="section-head" data-reveal>
+          <div className="section-index mono">
+            <span>02</span>
+            <span>Capacidades</span>
+          </div>
+          <h2 className="display">
+            Un pipeline completo,
+            <br />
+            <em>bajo un mismo techo.</em>
+          </h2>
+          <p>
+            Cuatro etapas, un solo equipo. Diseñamos contigo, ensamblamos con
+            verificación y liberamos el lote con la documentación que tu comité
+            espera.
+          </p>
+        </div>
+
+        <div className="cap-list">
+          {SERVICES.map((service, index) => {
+            const isOpen = openService === index;
+            return (
+              <article
+                key={service.number}
+                className={`cap-row ${isOpen ? 'is-open' : ''} cap-row--${service.accent}`}
+                data-reveal
+              >
+                <button
+                  type="button"
+                  className="cap-trigger"
+                  aria-expanded={isOpen}
+                  aria-controls={`cap-panel-${service.slug}`}
+                  onClick={() => setOpenService(isOpen ? -1 : index)}
+                >
+                  <span className="cap-num mono">{service.number}</span>
+                  <span className="cap-title">{service.title}</span>
+                  <span className="cap-tag mono">{service.tag}</span>
+                  <span className="cap-toggle" aria-hidden="true">
+                    <span />
+                    <span />
+                  </span>
+                </button>
+
+                <div
+                  id={`cap-panel-${service.slug}`}
+                  className="cap-panel"
+                  aria-hidden={!isOpen}
+                  inert={isOpen ? undefined : true}
+                >
+                  <div className="cap-panel-inner">
+                    <div className="cap-panel-copy">
+                      <p>{service.description}</p>
+                      <div className="cap-panel-grid">
+                        <div>
+                          <span className="mono cap-panel-label">Incluye</span>
+                          <ul>
+                            {service.specs.map((spec) => (
+                              <li key={spec}>{spec}</li>
+                            ))}
+                          </ul>
+                        </div>
+                        <div>
+                          <span className="mono cap-panel-label">Entregables</span>
+                          <ul>
+                            {service.deliverables.map((item) => (
+                              <li key={item}>{item}</li>
+                            ))}
+                          </ul>
+                        </div>
                       </div>
-                      <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', lineHeight: '1.4' }}>
-                        Secuencia customizada cargada en el Editor. Los tamaños plasmídicos y digestiones están calculados basándose en este inserto.
-                      </p>
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-sm"
+                        onClick={() => handleServiceAction(service)}
+                      >
+                        {service.cta}
+                        <Arrow />
+                      </button>
                     </div>
-                  ) : (
-                    <div className="constructor-options" style={{ marginTop: '0.5rem' }}>
-                      {Object.keys(goisInfo).map((key) => (
+                    <ServiceDiagram variant={service.slug} code={service.number} />
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* ============================== CASOS DE USO ============================== */}
+      <UseCases />
+
+      {/* ============================== WORKBENCH ============================== */}
+      <section className="section workbench-section" id="workbench">
+        <div className="section-head" data-reveal>
+          <div className="section-index mono">
+            <span>03</span>
+            <span>Workbench</span>
+          </div>
+          <h2 className="display">
+            Constructor de
+            <br />
+            <em>plásmidos.</em>
+          </h2>
+          <p>
+            Selecciona partes moleculares, pega una secuencia propia o simula una
+            digestión enzimática. El mapa y el peso molecular se recalculan en vivo.
+          </p>
+        </div>
+
+        <div className="workbench" data-reveal>
+          <div className="wb-main">
+            <div className="wb-bar">
+              <div className="wb-tabs" role="tablist" aria-label="Secciones del constructor">
+                {[
+                  { id: 'parts', label: 'Partes' },
+                  { id: 'sequence', label: 'Secuencia' },
+                  { id: 'gel', label: 'Digestión' },
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === tab.id}
+                    className={`wb-tab ${activeTab === tab.id ? 'is-active' : ''}`}
+                    onClick={() => setActiveTab(tab.id)}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+              <span className="wb-status mono">
+                <span className="status-dot" /> live
+              </span>
+            </div>
+
+            <div className="wb-body">
+              {activeTab === 'parts' && (
+                <div className="wb-panel" role="tabpanel">
+                  <div className="wb-group">
+                    <div className="wb-group-head">
+                      <span className="mono">01 / Promotor</span>
+                      <span className="mono wb-group-size">
+                        {promoterSize.toLocaleString()} bp
+                      </span>
+                    </div>
+                    <div className="opt-grid">
+                      {Object.keys(promotersInfo).map((key) => (
                         <button
                           key={key}
-                          className={`option-button ${goi === key ? 'active' : ''}`}
-                          onClick={() => setGoi(key)}
+                          type="button"
+                          className={`opt-card ${promoter === key ? 'is-active' : ''}`}
+                          onClick={() => setPromoter(key)}
                         >
-                          <span className="title">{key}</span>
-                          <span className="subtitle">{goisInfo[key].type}</span>
+                          <span
+                            className="opt-chip"
+                            style={{ background: promotersInfo[key].color }}
+                          />
+                          <span className="opt-title">{key}</span>
+                          <span className="opt-sub">{promotersInfo[key].type}</span>
                         </button>
                       ))}
                     </div>
-                  )}
-                  {!isCustomGoiActive && (
-                    <p style={{ fontSize: '0.8rem', marginTop: '0.5rem', color: 'var(--text-muted)' }}>
-                      {goisInfo[goi].desc}
-                    </p>
-                  )}
-                </div>
-
-                {/* Resistance Control */}
-                <div>
-                  <h3 className="constructor-group-title">3. Marcador de Selección</h3>
-                  <div className="constructor-options" style={{ marginTop: '0.5rem' }}>
-                    {Object.keys(resistancesInfo).map((key) => (
-                      <button
-                        key={key}
-                        className={`option-button ${resistance === key ? 'active' : ''}`}
-                        onClick={() => setResistance(key)}
-                      >
-                        <span className="title">{key}</span>
-                        <span className="subtitle">{resistancesInfo[key].type}</span>
-                      </button>
-                    ))}
+                    <p className="wb-hint">{promotersInfo[promoter].desc}</p>
                   </div>
-                  <p style={{ fontSize: '0.8rem', marginTop: '0.5rem', color: 'var(--text-muted)' }}>
-                    {resistancesInfo[resistance].desc}
-                  </p>
-                </div>
-              </div>
-            )}
 
-            {/* TAB 2: DNA SEQUENCE EDITOR & ANNOTATION */}
-            {activeTab === 'sequence' && (
-              <form onSubmit={handleSaveCustomGoi} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-                <h3 className="constructor-group-title">Secuenciador de ADN y Anotaciones</h3>
-                
-                <div className="form-group">
-                  <label className="form-label" style={{ fontSize: '0.8rem' }}>Nombre de la Parte Genética (GOI) *</label>
-                  <input
-                    type="text"
-                    className="minimal-input"
-                    value={customGoiName}
-                    onChange={(e) => setCustomGoiName(e.target.value.replace(/[^A-Za-z0-9_-]/g, ''))}
-                    placeholder="Ej. MiGen_GOI"
-                    required
-                  />
-                </div>
+                  <div className="wb-group">
+                    <div className="wb-group-head">
+                      <span className="mono">02 / Gen de interés</span>
+                      <span className="mono wb-group-size">{goiSize.toLocaleString()} bp</span>
+                    </div>
 
-                <div className="form-group">
-                  <label className="form-label" style={{ fontSize: '0.8rem' }}>Secuencia Nucleotídica Cruda (5' a 3') *</label>
-                  <textarea
-                    className="minimal-textarea"
-                    value={customGoiSeq}
-                    onChange={handleSeqChange}
-                    placeholder="Escribe o pega nucleótidos ATCG..."
-                    style={{ minHeight: '110px', fontSize: '0.85rem', fontFamily: 'monospace', letterSpacing: '0.05em' }}
-                    required
-                  ></textarea>
-                  {seqError && (
-                    <p style={{ fontSize: '0.75rem', color: 'var(--accent-rose)', fontWeight: '600' }}>{seqError}</p>
-                  )}
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>
-                    <span>Longitud: <strong>{customGoiSeq.replace(/[^A-Za-z]/g, '').length.toLocaleString()} bp</strong></span>
-                    <span>Huésped: Optimización disponible</span>
-                  </div>
-                </div>
-
-                <div className="form-grid" style={{ gap: '0.75rem', marginBottom: '0' }}>
-                  <div className="form-group">
-                    <label className="form-label" style={{ fontSize: '0.8rem' }}>Color de Anotación en Mapa</label>
-                    <select
-                      className="minimal-input"
-                      value={customGoiColor}
-                      onChange={(e) => setCustomGoiColor(e.target.value)}
-                      style={{ padding: '0.5rem' }}
-                    >
-                      <option value="#db2777">Rosa Magenta</option>
-                      <option value="#f59e0b">Ámbar Metálico</option>
-                      <option value="#8b5cf6">Lila Violeta</option>
-                      <option value="#06b6d4">Turquesa Acero</option>
-                      <option value="#10b981">Esmeralda Claro</option>
-                    </select>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'flex-end' }}>
-                    <button 
-                      type="submit" 
-                      className="cta-btn" 
-                      style={{ width: '100%', padding: '0.7rem' }}
-                    >
-                      Cargar Secuencia
-                    </button>
-                  </div>
-                </div>
-
-                <p style={{ fontSize: '0.75rem', color: 'var(--text-dark)', lineHeight: '1.4' }}>
-                  Al guardar la secuencia, esta reemplazará el Gen de Interés estándar de la visualización y se empleará para calcular el peso molecular molecular de la digestión enzimática virtual.
-                </p>
-              </form>
-            )}
-
-            {/* TAB 3: RESTRICTION ENZYMES DIGESTION & GEL SIMULATOR */}
-            {activeTab === 'gel' && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-                <h3 className="constructor-group-title">Digestiones Enzimáticas Virtuales</h3>
-                <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', lineHeight: '1.5' }}>
-                  Simula la digestión por restricción de tu plásmido y visualiza las bandas en un Gel de Agarosa al 1% de electroforesis teórica.
-                </p>
-
-                <div className="form-group">
-                  <label className="form-label" style={{ fontSize: '0.8rem' }}>Seleccionar Enzima de Restricción</label>
-                  <select
-                    className="minimal-input"
-                    value={selectedEnzyme}
-                    onChange={(e) => setSelectedEnzyme(e.target.value)}
-                  >
-                    {Object.keys(enzymesList).map(key => (
-                      <option key={key} value={key}>{enzymesList[key].name}</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div style={{ background: '#f8fafc', padding: '1rem', border: '1px solid var(--border-glass)', borderRadius: 'var(--radius-sm)' }}>
-                  <div style={{ fontWeight: '700', fontSize: '0.9rem', marginBottom: '0.25rem', color: 'var(--primary-teal)' }}>
-                    Perfil: {enzymesList[selectedEnzyme].name}
-                  </div>
-                  <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '0.5rem', lineHeight: '1.4' }}>
-                    {enzymesList[selectedEnzyme].description}
-                  </p>
-                  
-                  {selectedEnzyme !== 'None' && (
-                    <div style={{ fontSize: '0.8rem' }}>
-                      <span style={{ fontWeight: '600' }}>Bandas resultantes:</span>
-                      <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginTop: '0.25rem' }}>
-                        {getDigestFragments().map((frag, idx) => (
-                          <span key={idx} style={{ background: '#ffffff', border: '1px solid var(--border-glass)', padding: '0.2rem 0.5rem', borderRadius: '4px', fontWeight: '700' }}>
-                            {frag.toLocaleString()} bp
+                    {isCustomGoiActive ? (
+                      <div className="custom-part">
+                        <div className="custom-part-head">
+                          <span className="custom-part-name">
+                            <span
+                              className="opt-chip"
+                              style={{ background: customGoiColor }}
+                            />
+                            {customGoiName}
                           </span>
+                          <button
+                            type="button"
+                            className="text-btn"
+                            onClick={() => setIsCustomGoiActive(false)}
+                          >
+                            Restaurar estándar
+                          </button>
+                        </div>
+                        <p>
+                          Secuencia personalizada cargada desde el editor. Los tamaños y
+                          digestiones se calculan sobre este inserto.
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="opt-grid opt-grid--four">
+                        {Object.keys(goisInfo).map((key) => (
+                          <button
+                            key={key}
+                            type="button"
+                            className={`opt-card ${goi === key ? 'is-active' : ''}`}
+                            onClick={() => setGoi(key)}
+                          >
+                            <span
+                              className="opt-chip"
+                              style={{ background: goisInfo[key].color }}
+                            />
+                            <span className="opt-title">{key}</span>
+                            <span className="opt-sub">{goisInfo[key].type}</span>
+                          </button>
                         ))}
                       </div>
+                    )}
+                    {!isCustomGoiActive && <p className="wb-hint">{goisInfo[goi].desc}</p>}
+                  </div>
+
+                  <div className="wb-group">
+                    <div className="wb-group-head">
+                      <span className="mono">03 / Marcador de selección</span>
+                      <span className="mono wb-group-size">
+                        {resistanceSize.toLocaleString()} bp
+                      </span>
                     </div>
-                  )}
+                    <div className="opt-grid">
+                      {Object.keys(resistancesInfo).map((key) => (
+                        <button
+                          key={key}
+                          type="button"
+                          className={`opt-card ${resistance === key ? 'is-active' : ''}`}
+                          onClick={() => setResistance(key)}
+                        >
+                          <span
+                            className="opt-chip"
+                            style={{ background: resistancesInfo[key].color }}
+                          />
+                          <span className="opt-title">{key}</span>
+                          <span className="opt-sub">{resistancesInfo[key].type}</span>
+                        </button>
+                      ))}
+                    </div>
+                    <p className="wb-hint">{resistancesInfo[resistance].desc}</p>
+                  </div>
                 </div>
+              )}
 
-                <p style={{ fontSize: '0.75rem', color: 'var(--text-dark)', lineHeight: '1.4' }}>
-                  El peso molecular es calculado dinámicamente sumando la longitud de los promotores, resistencias y secuencias customizadas que hayas cargado en el editor.
-                </p>
-              </div>
-            )}
+              {activeTab === 'sequence' && (
+                <form className="wb-panel" role="tabpanel" onSubmit={handleSaveCustomGoi}>
+                  <div className="wb-group">
+                    <div className="wb-group-head">
+                      <span className="mono">Editor de secuencia</span>
+                      <span className="mono wb-group-size">{cleanCustomSeq.length} bp</span>
+                    </div>
 
+                    <label className="field">
+                      <span className="field-label">Nombre de la parte genética</span>
+                      <input
+                        type="text"
+                        className="input"
+                        value={customGoiName}
+                        onChange={(event) =>
+                          setCustomGoiName(
+                            event.target.value.replace(/[^A-Za-z0-9_-]/g, '')
+                          )
+                        }
+                        placeholder="Ej. MiGen_GOI"
+                        required
+                      />
+                    </label>
+
+                    <label className="field">
+                      <span className="field-label">Secuencia nucleotídica 5′ → 3′</span>
+                      <textarea
+                        className={`input textarea sequence-input ${
+                          seqError ? 'has-error' : ''
+                        }`}
+                        value={customGoiSeq}
+                        onChange={handleSeqChange}
+                        placeholder="Escribe o pega nucleótidos ATCG..."
+                        required
+                      />
+                    </label>
+
+                    {seqError && <p className="field-error">{seqError}</p>}
+
+                    <div className="seq-meta">
+                      <span>
+                        Longitud <strong>{cleanCustomSeq.length.toLocaleString()} bp</strong>
+                      </span>
+                      <span>
+                        GC <strong>{gcContent}%</strong>
+                      </span>
+                      <span>
+                        Huésped <strong>optimización disponible</strong>
+                      </span>
+                    </div>
+
+                    <div className="field-row">
+                      <label className="field">
+                        <span className="field-label">Color de anotación</span>
+                        <select
+                          className="input"
+                          value={customGoiColor}
+                          onChange={(event) => setCustomGoiColor(event.target.value)}
+                        >
+                          <option value="#0e2a47">Azul marino</option>
+                          <option value="#1c4063">Marino medio</option>
+                          <option value="#3b4a5c">Pizarra azul</option>
+                          <option value="#0e7490">Acento azul</option>
+                          <option value="#4a5a6b">Gris azulado</option>
+                        </select>
+                      </label>
+                      <button type="submit" className="btn btn-primary btn-sm">
+                        Cargar secuencia
+                        <Arrow />
+                      </button>
+                    </div>
+                  </div>
+                </form>
+              )}
+
+              {activeTab === 'gel' && (
+                <div className="wb-panel" role="tabpanel">
+                  <div className="wb-group">
+                    <div className="wb-group-head">
+                      <span className="mono">Digestión enzimática virtual</span>
+                      <span className="mono wb-group-size">1% agarosa</span>
+                    </div>
+                    <p className="wb-hint">
+                      Simula la digestión por restricción y visualiza las bandas en un
+                      gel de agarosa al 1% teórico.
+                    </p>
+
+                    <label className="field">
+                      <span className="field-label">Enzima de restricción</span>
+                      <select
+                        className="input"
+                        value={selectedEnzyme}
+                        onChange={(event) => setSelectedEnzyme(event.target.value)}
+                      >
+                        {Object.keys(enzymesList).map((key) => (
+                          <option key={key} value={key}>
+                            {enzymesList[key].name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <div className="enzyme-card">
+                      <div className="enzyme-card-head">
+                        <span className="mono">Perfil</span>
+                        <strong>{enzymesList[selectedEnzyme].name}</strong>
+                      </div>
+                      <p>{enzymesList[selectedEnzyme].description}</p>
+                      {selectedEnzyme !== 'None' && (
+                        <div className="band-list">
+                          {getDigestFragments().map((fragment, index) => (
+                            <span key={index} className="band-pill mono">
+                              {fragment.toLocaleString()} bp
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    <p className="wb-footnote">
+                      El peso molecular se calcula sumando promotor, resistencia,
+                      backbone y la secuencia cargada.
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
 
-          {/* Visualization Panel (Dual layout: Plasmid Map or Agarose Gel) */}
-          <div className="constructor-preview">
-            
-            {activeTab === 'gel' && selectedEnzyme !== 'None' ? (
-              /* ELECTROPHORESIS AGAROSE GEL SYSTEM */
-              <div style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                <h4 style={{ fontSize: '1rem', marginBottom: '1rem', fontWeight: '700', color: 'var(--primary-teal)' }}>
-                  Gel de Agarosa 1% (Virtual)
-                </h4>
-                
-                {/* Gel Tray Draw */}
-                <div style={{ background: '#0f172a', width: '200px', height: '240px', borderRadius: '4px', position: 'relative', border: '3px solid #64748b', boxShadow: 'inset 0 4px 15px rgba(0,0,0,0.6)' }}>
-                  <svg width="100%" height="100%">
-                    
-                    {/* Wells Tray Line */}
-                    <line x1="0" y1="35" x2="200" y2="35" stroke="#475569" strokeWidth="4" />
-                    
-                    {/* Well 1: Ladder */}
-                    <rect x="25" y="28" width="20" height="6" fill="#1e293b" rx="1" />
-                    <text x="35" y="24" textAnchor="middle" fill="#94a3b8" fontSize="7" fontWeight="700">MW</text>
+          <aside className="wb-preview">
+            <div className="wb-preview-bar">
+              <span className="mono">Preview</span>
+              <span className="mono wb-preview-name">pPLASMEX</span>
+            </div>
 
-                    {/* Well 2: Uncut Plasmid */}
-                    <rect x="85" y="28" width="20" height="6" fill="#1e293b" rx="1" />
-                    <text x="95" y="24" textAnchor="middle" fill="#94a3b8" fontSize="7" fontWeight="700">Intacto</text>
+            <div className="wb-preview-canvas">
+              {activeTab === 'gel' && selectedEnzyme !== 'None' ? (
+                <div className="gel-wrap">
+                  <div className="gel-tray">
+                    <svg viewBox="0 0 200 240" role="img" aria-label="Gel de agarosa virtual">
+                      <line x1="0" y1="35" x2="200" y2="35" className="gel-well-line" />
+                      <rect x="25" y="28" width="20" height="6" rx="1" className="gel-well" />
+                      <text x="35" y="23" textAnchor="middle" className="gel-label">
+                        MW
+                      </text>
+                      <rect x="85" y="28" width="20" height="6" rx="1" className="gel-well" />
+                      <text x="95" y="23" textAnchor="middle" className="gel-label">
+                        Intacto
+                      </text>
+                      <rect x="145" y="28" width="20" height="6" rx="1" className="gel-well" />
+                      <text x="155" y="23" textAnchor="middle" className="gel-label gel-label--accent">
+                        {selectedEnzyme}
+                      </text>
 
-                    {/* Well 3: Digestion */}
-                    <rect x="145" y="28" width="20" height="6" fill="#1e293b" rx="1" />
-                    <text x="155" y="24" textAnchor="middle" fill="#3b82f6" fontSize="7" fontWeight="700">{selectedEnzyme}</text>
+                      {ladderSizes.map((size, index) => {
+                        const y = getMigrationY(size);
+                        return (
+                          <g key={size}>
+                            <line
+                              x1="26"
+                              y1={y}
+                              x2="44"
+                              y2={y}
+                              className="gel-band gel-band--ladder"
+                            />
+                            {index % 2 === 0 && (
+                              <text x="15" y={y + 2.5} className="gel-size" textAnchor="end">
+                                {size >= 1000 ? `${size / 1000}k` : size}
+                              </text>
+                            )}
+                          </g>
+                        );
+                      })}
 
-                    {/* LANE 1 BANDS: DNA LADDER */}
-                    {ladderSizes.map((sz, idx) => {
-                      const y = getMigrationY(sz);
-                      return (
-                        <g key={idx}>
-                          {/* Ladder fluorescent band */}
-                          <line x1="26" y1={y} x2="44" y2={y} stroke="#e2e8f0" strokeWidth="2.5" opacity="0.8" />
-                          {/* Label size */}
-                          {idx % 2 === 0 && (
-                            <text x="15" y={y + 2.5} fill="#475569" fontSize="6.5" textAnchor="end" fontWeight="600">{sz >= 1000 ? (sz/1000)+'k' : sz}</text>
-                          )}
-                        </g>
-                      );
-                    })}
+                      <line
+                        x1="86"
+                        y1={getMigrationY(9500)}
+                        x2="104"
+                        y2={getMigrationY(9500)}
+                        className="gel-band gel-band--uncut"
+                      />
+                      <line
+                        x1="86"
+                        y1={getMigrationY(3500)}
+                        x2="104"
+                        y2={getMigrationY(3500)}
+                        className="gel-band gel-band--uncut gel-band--faint"
+                      />
 
-                    {/* LANE 2 BANDS: UNCUT DNA (Open circular and supercoiled bands near top) */}
-                    <line x1="86" y1={getMigrationY(9500)} x2="104" y2={getMigrationY(9500)} stroke="#2563eb" strokeWidth="2.5" opacity="0.8" />
-                    <line x1="86" y1={getMigrationY(3500)} x2="104" y2={getMigrationY(3500)} stroke="#2563eb" strokeWidth="2" opacity="0.6" />
-
-                    {/* LANE 3 BANDS: DIGESTED DNA FRAGMENTS */}
-                    {getDigestFragments().map((fragSize, idx) => {
-                      const y = getMigrationY(fragSize);
-                      return (
-                        <g key={idx}>
-                          {/* Fragment band */}
-                          <line x1="146" y1={y} x2="164" y2={y} stroke="#60a5fa" strokeWidth="3" style={{ filter: 'drop-shadow(0 0 2px #3b82f6)' }} />
-                          {/* Size Tag next to it */}
-                          <text x="170" y={y + 3.5} fill="#94a3b8" fontSize="7.5" fontWeight="700">{fragSize.toLocaleString()} bp</text>
-                        </g>
-                      );
-                    })}
-
-                  </svg>
-                </div>
-                
-                <div style={{ display: 'flex', gap: '1rem', marginTop: '1rem', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                  <span>MW: 1Kb DNA Ladder</span>
-                  <span>Gel: Agarosa 1%</span>
-                </div>
-              </div>
-            ) : (
-              /* DYNAMIC CIRCULAR PLASMID MAP */
-              <div style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                <div className="plasmid-svg-container">
-                  <svg width="100%" height="100%" viewBox="0 0 200 200">
-                    {/* Base Plasmid circle */}
-                    <circle cx="100" cy="100" r="70" fill="none" stroke="#e2e8f0" strokeWidth="8" />
-
-                    {/* Origin / Backbone segment (Fixed - Slate gray) - Arc 4 (Starts at 370, length 70) */}
-                    <circle
-                      cx="100"
-                      cy="100"
-                      r="70"
-                      fill="none"
-                      stroke="#94a3b8"
-                      strokeWidth="10"
-                      strokeDasharray="70 440"
-                      strokeDashoffset="-370"
-                    />
-
-                    {/* Promoter segment - Arc 1 (Starts at 0, length 110) */}
-                    <circle
-                      cx="100"
-                      cy="100"
-                      r="70"
-                      fill="none"
-                      stroke={promotersInfo[promoter].color}
-                      strokeWidth="10"
-                      strokeDasharray="110 440"
-                      strokeDashoffset="0"
-                      style={{ transition: 'stroke 0.4s ease' }}
-                    />
-
-                    {/* GOI segment - Arc 2 (Starts at 110, length 160) */}
-                    <circle
-                      cx="100"
-                      cy="100"
-                      r="70"
-                      fill="none"
-                      stroke={isCustomGoiActive ? customGoiColor : goisInfo[goi].color}
-                      strokeWidth="10"
-                      strokeDasharray="160 440"
-                      strokeDashoffset="-110"
-                      style={{ transition: 'stroke 0.4s ease' }}
-                    />
-
-                    {/* Resistance segment - Arc 3 (Starts at 270, length 100) */}
-                    <circle
-                      cx="100"
-                      cy="100"
-                      r="70"
-                      fill="none"
-                      stroke={resistancesInfo[resistance].color}
-                      strokeWidth="10"
-                      strokeDasharray="100 440"
-                      strokeDashoffset="-270"
-                      style={{ transition: 'stroke 0.4s ease' }}
-                    />
-
-                    {/* Annotation Labels pointing inside */}
-                    <text x="100" y="95" textAnchor="middle" fill="#475569" fontSize="8" fontWeight="600" letterSpacing="0.05em">pPLASMEX</text>
-                    <text x="100" y="112" textAnchor="middle" fill="#0f172a" fontSize="10" fontWeight="800" fontFamily="monospace">
-                      {promoter}-{isCustomGoiActive ? customGoiName : goi}
-                    </text>
-                    <text x="100" y="125" textAnchor="middle" fill="#1e3a8a" fontSize="7" fontWeight="700">{resistance}</text>
-                  </svg>
-                </div>
-
-                {/* Plasmid Metadata Legend */}
-                <div className="plasmid-label">
-                  <h4>Configuración Molecular</h4>
-                  <p style={{ fontSize: '0.875rem', lineHeight: '1.5' }}>
-                    {getFunctionalSummary()}
-                  </p>
-                  
-                  <button 
-                    className="cta-btn constructor-export-btn"
-                    onClick={exportarConfiguracion}
-                  >
-                    Generar Pedido de este Plásmido
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                      <polyline points="9 18 15 12 9 6"></polyline>
+                      {getDigestFragments().map((fragment, index) => {
+                        const y = getMigrationY(fragment);
+                        return (
+                          <g key={index}>
+                            <line
+                              x1="146"
+                              y1={y}
+                              x2="164"
+                              y2={y}
+                              className="gel-band gel-band--digest"
+                            />
+                            <text x="170" y={y + 3.5} className="gel-size gel-size--accent">
+                              {fragment.toLocaleString()} bp
+                            </text>
+                          </g>
+                        );
+                      })}
                     </svg>
-                  </button>
+                  </div>
+                  <div className="gel-legend mono">
+                    <span>MW · 1 kb ladder</span>
+                    <span>Agarosa 1%</span>
+                  </div>
                 </div>
-              </div>
-            )}
+              ) : (
+                <div className="plasmid-wrap">
+                  <svg
+                    viewBox="0 0 200 200"
+                    className="plasmid-svg"
+                    role="img"
+                    aria-label={`Mapa del plásmido ${promoter}-${plasmidName}-${resistance}`}
+                  >
+                    <g className="plasmid-ticks">
+                      {Array.from({ length: 48 }).map((_, index) => {
+                        const angle = (index / 48) * Math.PI * 2;
+                        const inner = index % 4 === 0 ? 76 : 79;
+                        const outer = 82;
+                        return (
+                          <line
+                            key={index}
+                            x1={100 + Math.cos(angle) * inner}
+                            y1={100 + Math.sin(angle) * inner}
+                            x2={100 + Math.cos(angle) * outer}
+                            y2={100 + Math.sin(angle) * outer}
+                          />
+                        );
+                      })}
+                    </g>
 
-          </div>
+                    <circle cx="100" cy="100" r="72" className="plasmid-track" />
+                    <circle
+                      cx="100"
+                      cy="100"
+                      r="72"
+                      className="plasmid-arc"
+                      stroke={resistanceColor}
+                      strokeDasharray="103 453"
+                      strokeDashoffset="-278"
+                    />
+                    <circle
+                      cx="100"
+                      cy="100"
+                      r="72"
+                      className="plasmid-arc"
+                      stroke={promoterColor}
+                      strokeDasharray="113 453"
+                      strokeDashoffset="0"
+                    />
+                    <circle
+                      cx="100"
+                      cy="100"
+                      r="72"
+                      className="plasmid-arc"
+                      stroke={goiColor}
+                      strokeDasharray="165 453"
+                      strokeDashoffset="-113"
+                    />
+                    <circle
+                      cx="100"
+                      cy="100"
+                      r="72"
+                      className="plasmid-arc plasmid-arc--backbone"
+                      strokeDasharray="72 453"
+                      strokeDashoffset="-381"
+                    />
+                    <circle cx="100" cy="100" r="58" className="plasmid-dash" />
+
+                    <text x="100" y="90" textAnchor="middle" className="plasmid-center-label">
+                      pPLASMEX
+                    </text>
+                    <text x="100" y="106" textAnchor="middle" className="plasmid-center-name">
+                      {promoter}-{plasmidName}
+                    </text>
+                    <text x="100" y="120" textAnchor="middle" className="plasmid-center-meta">
+                      {resistance} · {totalSize.toLocaleString()} bp
+                    </text>
+                  </svg>
+
+                  <div className="plasmid-legend">
+                    <span>
+                      <i style={{ background: promoterColor }} /> Promotor
+                    </span>
+                    <span>
+                      <i style={{ background: goiColor }} /> GOI
+                    </span>
+                    <span>
+                      <i style={{ background: resistanceColor }} /> Marcador
+                    </span>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="wb-readout">
+              <div>
+                <span className="mono">Total</span>
+                <strong>{totalSize.toLocaleString()} bp</strong>
+              </div>
+              <div>
+                <span className="mono">GC objetivo</span>
+                <strong>{gcContent}%</strong>
+              </div>
+              <div>
+                <span className="mono">Pureza</span>
+                <strong>≥95%</strong>
+              </div>
+            </div>
+
+            <p className="wb-summary">{getFunctionalSummary()}</p>
+
+            <div className="wb-actions">
+              <button type="button" className="btn btn-primary" onClick={exportarConfiguracion}>
+                Generar pedido
+                <Arrow />
+              </button>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={copySummary}>
+                {copied ? 'Resumen copiado' : 'Copiar resumen'}
+              </button>
+            </div>
+          </aside>
         </div>
       </section>
 
+      {/* ============================== QUALITY ============================== */}
+      <section className="section quality-section" id="calidad">
+        <div className="section-head" data-reveal>
+          <div className="section-index mono">
+            <span>04</span>
+            <span>Especificaciones</span>
+          </div>
+          <h2 className="display">
+            La pureza no se promete.
+            <br />
+            <em>Se mide.</em>
+          </h2>
+          <p>
+            Ajustamos el control analítico al destino final de tus vectores. Estos son
+            los mínimos que liberamos por grado.
+          </p>
+        </div>
+        <div data-reveal>
+          <SpecMatrix />
+        </div>
+      </section>
+
+      {/* ============================== NOTAS TÉCNICAS ============================== */}
+      <TechNotes />
+
+      {/* ============================== FAQ ============================== */}
+      <FaqSection />
+
+      {/* ============================== CTA ============================== */}
+      <section className="section cta-section">
+        <div className="cta-panel" data-reveal>
+          <div className="cta-copy">
+            <span className="mono cta-kicker">05 / Siguiente paso</span>
+            <h2 className="display">
+              Tu próximo lote empieza con <em>una conversación.</em>
+            </h2>
+            <p>
+              Cuéntanos qué necesitas sintetizar, clonar o escalar. Un especialista
+              revisa tu secuencia y te devuelve una propuesta técnica en menos de 24
+              horas.
+            </p>
+            <div className="cta-actions">
+              <Link to="/contacto" className="btn btn-primary">
+                Solicitar cotización
+                <Arrow />
+              </Link>
+              <Link to="/servicios" className="btn btn-ghost">
+                Explorar servicios
+              </Link>
+            </div>
+          </div>
+
+          <div className="cta-aside" aria-hidden="true">
+            <div className="cta-aside-top mono">
+              <span className="status-dot" /> channel open
+            </div>
+            <div className="cta-sequence">
+              <span>A</span><span>T</span><span>G</span><span>C</span><span>G</span>
+              <span>T</span><span>A</span><span>C</span><span>G</span><span>A</span>
+              <span>T</span><span>T</span><span>G</span><span>C</span><span>A</span>
+              <span>G</span><span>C</span><span>T</span><span>A</span><span>G</span>
+              <span>T</span><span>G</span><span>A</span><span>C</span><span>T</span>
+              <span>G</span><span>C</span><span>A</span><span>G</span><span>T</span>
+            </div>
+            <div className="cta-aside-stats">
+              <div>
+                <span className="mono">Respuesta</span>
+                <strong>&lt;24 h</strong>
+              </div>
+              <div>
+                <span className="mono">Cobertura</span>
+                <strong>México</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
